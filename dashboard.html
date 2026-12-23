@@ -89,8 +89,8 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
     <section class="card section-page" id="bank"><h2>Bank &amp; returns</h2><p>Compare savings-account and fixed-deposit returns from major Indian banks. Rates must be checked against each bank's official published information before use.</p><span class="pill">Savings accounts</span><span class="pill">Fixed deposits</span><span class="pill">Return calculator — coming next</span></section>
     <section class="card section-page" id="help"><h2>Help guide</h2><p>Use the sidebar to move between sections. Demo information is illustrative; do not enter private financial or identity details.</p></section>
     <section class="card section-page" id="planner"><h2>My planner</h2><p>Your personal tasks and reminders will appear here after secure account storage is connected.</p><label for="taskDemo">Add a temporary demo task</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="taskDemo" placeholder="Write a task" style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><button class="send" id="addTask" type="button" style="width:auto;padding:0 14px">Add</button></div><ul id="taskList"></ul></section>
-    <section class="card section-page" id="apply"><h2>Apply for help</h2><p>Application submission will be enabled after eligibility rules, verified scheme information and secure storage are configured.</p></section>
-    <section class="card section-page" id="applications"><h2>Applications</h2><p>No application records are connected in this demo workspace.</p></section>
+    <section class="card section-page" id="apply"><h2>Apply for help</h2><p>Save a draft application to your account. Check official eligibility and deadlines before applying to any scheme.</p><form id="applicationForm" style="display:grid;gap:10px;max-width:560px"><label for="schemeName">Scheme or opportunity name</label><input id="schemeName" required maxlength="160" placeholder="Enter the scheme name" style="padding:11px;border:1px solid var(--line);border-radius:9px"><label for="applicationNotes">Notes (optional)</label><textarea id="applicationNotes" maxlength="2000" rows="3" placeholder="Add notes for yourself" style="padding:11px;border:1px solid var(--line);border-radius:9px"></textarea><button class="send" type="submit" style="width:auto;padding:0 16px">Save application draft</button><p id="applicationMessage" role="status"></p></form></section>
+    <section class="card section-page" id="applications"><h2>Applications</h2><p>Your saved application drafts and status will appear here.</p><div id="applicationList">Loading your applications…</div></section>
   </div>
 </main>
 </div>
@@ -98,25 +98,85 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
 <script>
 (function(){
  const params=new URLSearchParams(location.search);
- const name=params.get('name');
- if(name){
-   document.querySelectorAll('.profile-info strong,.top-actions span').forEach(el=>el.textContent=name);
-   const avatar=(name.trim()[0]||'H').toUpperCase();
-   document.querySelectorAll('.avatar').forEach(el=>el.textContent=avatar);
-   const h=document.querySelector('.heading h1'); if(h) h.textContent='Hi, '+name;
- }
  const banner=document.getElementById('demoBanner');
- if(banner && params.get('demo')!=='1') banner.textContent='Preview workspace: this is sample content, not a signed-in account.';
- document.querySelectorAll('.logout').forEach(btn=>btn.addEventListener('click',()=>location.href='index.html'));
  const chat=document.querySelector('.chat-box textarea');
  const chatNotice=document.createElement('div'); chatNotice.className='notice-live'; chatNotice.setAttribute('role','status');
  document.querySelector('.chat-box').appendChild(chatNotice);
- document.querySelector('.send').addEventListener('click',()=>{chatNotice.textContent=chat.value.trim()?'AI is not connected yet. Your message has not been sent or stored.':'Type a question first.';});
+ async function api(path,options={}) {
+   const response=await fetch(path,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+   const data=response.status===204?{}:await response.json().catch(()=>({}));
+   if(!response.ok) throw new Error(data.error||'Request failed.');
+   return data;
+ }
+ function showError(target,error){if(target)target.textContent=error.message||'Something went wrong.';}
+ async function loadAccount(){
+   try{
+     const data=await api('/api/auth/me');
+     const user=data.user;
+     document.querySelectorAll('.profile-info strong,.top-actions span').forEach(el=>el.textContent=user.name);
+     const avatar=(user.name.trim()[0]||'H').toUpperCase();
+     document.querySelectorAll('.avatar').forEach(el=>el.textContent=avatar);
+     const h=document.querySelector('.heading h1'); if(h)h.textContent='Hi, '+user.name;
+     const crumb=document.querySelector('.crumb'); if(crumb)crumb.textContent='Workspace / Dashboard';
+     const date=document.querySelector('.date'); if(date)date.textContent='Your personal workspace';
+     if(banner)banner.remove();
+     await Promise.all([loadPlanner(),loadApplications()]);
+   }catch(err){
+     if(banner){banner.textContent='Your session is not active. Please sign in to access saved information.';}
+     if(!params.has('preview')) location.replace('index.html');
+   }
+ }
+ async function loadPlanner(){
+   const list=document.getElementById('taskList'); if(!list)return;
+   try{
+     const data=await api('/api/planner'); list.replaceChildren();
+     data.items.forEach(item=>renderTask(item));
+   }catch(err){list.textContent=err.message;}
+ }
+ function renderTask(item){
+   const list=document.getElementById('taskList'); const li=document.createElement('li');
+   const check=document.createElement('input'); check.type='checkbox'; check.checked=item.completed;
+   check.addEventListener('change',async()=>{try{await api('/api/planner/'+item.id,{method:'PATCH',body:JSON.stringify({completed:check.checked})});}catch(err){check.checked=!check.checked;alert(err.message);}});
+   const label=document.createElement('span'); label.textContent=' '+item.title; if(item.completed)label.style.textDecoration='line-through';
+   li.append(check,label); list.append(li);
+ }
+ async function loadApplications(){
+   const list=document.getElementById('applicationList'); if(!list)return;
+   try{
+     const data=await api('/api/applications'); list.replaceChildren();
+     if(!data.applications.length){list.textContent='No saved applications yet.';return;}
+     data.applications.forEach(app=>{
+       const item=document.createElement('div'); item.style.cssText='padding:12px 0;border-top:1px solid var(--line)';
+       const heading=document.createElement('strong'); heading.textContent=app.scheme_name;
+       const status=document.createElement('p'); status.textContent='Status: '+app.status+' · Saved '+new Date(app.created_at).toLocaleDateString();
+       item.append(heading,status); list.append(item);
+     });
+   }catch(err){list.textContent=err.message;}
+ }
+ document.getElementById('logoutButton')?.addEventListener('click',async()=>{try{await api('/api/auth/logout',{method:'POST',body:'{}'});}finally{location.href='index.html';}});
+ document.querySelectorAll('.logout').forEach(btn=>btn.addEventListener('click',async()=>{try{await api('/api/auth/logout',{method:'POST',body:'{}'});}finally{location.href='index.html';}}));
+ document.getElementById('addTask')?.addEventListener('click',async()=>{
+   const task=document.getElementById('taskDemo'); if(!task.value.trim())return;
+   try{const data=await api('/api/planner',{method:'POST',body:JSON.stringify({title:task.value.trim()})});renderTask(data.item);task.value='';}
+   catch(err){alert(err.message);}
+ });
+ document.getElementById('applicationForm')?.addEventListener('submit',async e=>{
+   e.preventDefault(); const msg=document.getElementById('applicationMessage'); msg.textContent='Saving…';
+   try{
+     await api('/api/applications',{method:'POST',body:JSON.stringify({schemeName:document.getElementById('schemeName').value,notes:document.getElementById('applicationNotes').value})});
+     e.target.reset(); msg.textContent='Application draft saved.'; await loadApplications();
+   }catch(err){showError(msg,err);}
+ });
+ document.querySelector('.send').addEventListener('click',async()=>{
+   const message=chat.value.trim(); if(!message){chatNotice.textContent='Type a question first.';return;}
+   chatNotice.textContent='Thinking…';
+   try{const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message})});chatNotice.textContent=data.answer||'No response received.';}
+   catch(err){chatNotice.textContent=err.message;}
+ });
  document.querySelectorAll('.suggestion').forEach(btn=>btn.addEventListener('click',()=>{chat.value=btn.textContent;chat.focus();}));
  document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
    document.querySelectorAll('.nav-item,.mobile-nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===link.getAttribute('href')));
  }));
- const task=document.getElementById('taskDemo'), list=document.getElementById('taskList');
- document.getElementById('addTask')?.addEventListener('click',()=>{if(!task.value.trim())return;const li=document.createElement('li');li.textContent=task.value.trim();list.appendChild(li);task.value='';});
+ loadAccount();
 })();
 </script></body></html>
