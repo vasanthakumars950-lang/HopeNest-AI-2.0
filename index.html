@@ -112,13 +112,13 @@
     }
     loginTab.addEventListener('click',()=>setMode('login')); signupTab.addEventListener('click',()=>setMode('signup'));
     document.getElementById('togglePin').addEventListener('click',e=>{const show=pin.type==='password';pin.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show';});
-    pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\\D/g,'').slice(0,6);});
+    pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,6);});
     document.getElementById('accessForm').addEventListener('submit',e=>{
       e.preventDefault(); notice.classList.remove('show');
       const contact=document.getElementById('contact').value.trim();
       if(!contact){notice.textContent='Enter your email address or phone number.';notice.classList.add('show');return;}
       if(mode==='signup' && !displayName.value.trim()){notice.textContent='Enter your name to continue.';notice.classList.add('show');displayName.focus();return;}
-      if(!/^\\d{6}$/.test(pin.value)){notice.textContent='Please enter six digits.';notice.classList.add('show');pin.focus();return;}
+      if(!/^\d{6}$/.test(pin.value)){notice.textContent='Please enter six digits.';notice.classList.add('show');pin.focus();return;}
       const name=mode==='signup'?displayName.value.trim():'';
       location.href='dashboard.html?demo=1'+(name?'&name='+encodeURIComponent(name):'');
     });
