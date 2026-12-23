@@ -86,7 +86,30 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
     </div>
 
     <section class="card section-page" id="opportunities"><h2>Opportunities</h2><p>Explore support and opportunities. Verified listings will appear when the opportunities data source is connected.</p><span class="pill">Scholarships</span><span class="pill">Education support</span><span class="pill">Government schemes</span></section>
-    <section class="card section-page" id="bank"><h2>Bank &amp; returns</h2><p>Compare savings-account and fixed-deposit returns from major Indian banks. Rates must be checked against each bank's official published information before use.</p><span class="pill">Savings accounts</span><span class="pill">Fixed deposits</span><span class="pill">Return calculator — coming next</span></section>
+    <section class="card section-page" id="bank">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div><h2>Bank &amp; returns</h2><p>Compare savings-account and fixed-deposit returns from major Indian banks. Rates are updated manually after checking official bank sources.</p></div>
+        <span class="pill">Weekly manual review</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0">
+        <div style="background:#f5f8fb;border:1px solid var(--line);border-radius:11px;padding:14px">
+          <div style="font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:700">LAST UPDATED</div>
+          <strong id="bankLastUpdated" style="display:block;margin-top:5px;font-size:15px">Not yet updated</strong>
+        </div>
+        <div style="background:#f5f8fb;border:1px solid var(--line);border-radius:11px;padding:14px">
+          <div style="font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:700">UPDATE SCHEDULE</div>
+          <strong style="display:block;margin-top:5px;font-size:15px">Once a week</strong>
+        </div>
+      </div>
+      <p style="margin-bottom:8px"><strong>Manual update policy</strong></p>
+      <ul style="margin:0;padding-left:20px;color:var(--muted)">
+        <li>No automatic bank-rate updates.</li>
+        <li>Review rates weekly using each bank's official website.</li>
+        <li>Change the last-updated date only after the rates have been checked.</li>
+        <li>Keep the previous figures until replacement rates are verified.</li>
+      </ul>
+      <div style="margin-top:16px"><span class="pill">Savings accounts</span><span class="pill">Fixed deposits</span><span class="pill">Return calculator — coming next</span></div>
+    </section>
     <section class="card section-page" id="help"><h2>Help guide</h2><p>Use the sidebar to move between sections. Demo information is illustrative; do not enter private financial or identity details.</p></section>
     <section class="card section-page" id="planner"><h2>My planner</h2><p>Your personal tasks and reminders will appear here after secure account storage is connected.</p><label for="taskDemo">Add a temporary demo task</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="taskDemo" placeholder="Write a task" style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><button class="send" id="addTask" type="button" style="width:auto;padding:0 14px">Add</button></div><ul id="taskList"></ul></section>
     <section class="card section-page" id="apply"><h2>Apply for help</h2><p>Save a draft application to your account. Check official eligibility and deadlines before applying to any scheme.</p><form id="applicationForm" style="display:grid;gap:10px;max-width:560px"><label for="schemeName">Scheme or opportunity name</label><input id="schemeName" required maxlength="160" placeholder="Enter the scheme name" style="padding:11px;border:1px solid var(--line);border-radius:9px"><label for="applicationNotes">Notes (optional)</label><textarea id="applicationNotes" maxlength="2000" rows="3" placeholder="Add notes for yourself" style="padding:11px;border:1px solid var(--line);border-radius:9px"></textarea><button class="send" type="submit" style="width:auto;padding:0 16px">Save application draft</button><p id="applicationMessage" role="status"></p></form></section>
