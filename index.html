@@ -39,7 +39,8 @@
     .remember{display:flex;align-items:center;gap:8px}.remember input{width:14px;height:14px;accent-color:#3478bb}
     .primary{height:51px;width:100%;border:0;border-radius:11px;background:linear-gradient(100deg,#286bb0,#4388ca);color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 9px 18px rgba(43,108,174,.18);transition:transform .18s,box-shadow .18s}
     .primary:hover{transform:translateY(-1px);box-shadow:0 12px 22px rgba(43,108,174,.23)}
-    .preview-link{display:block;text-align:center;margin-top:15px;color:#4779a7;text-decoration:none;font-size:12px;font-weight:650}.preview-link:hover{text-decoration:underline}\n    .notice{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;background:#f1f7fd;color:#42698f;font-size:12px;line-height:1.55;border:1px solid #dceaf8}
+    .preview-link{display:block;text-align:center;margin-top:15px;color:#4779a7;text-decoration:none;font-size:12px;font-weight:650}.preview-link:hover{text-decoration:underline}
+    .notice{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;background:#f1f7fd;color:#42698f;font-size:12px;line-height:1.55;border:1px solid #dceaf8}
     .notice.show{display:block}.fine{margin-top:23px;text-align:center;color:#8a9bad;font-size:11px;line-height:1.6}
     @media(max-width:760px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:auto;border-radius:22px}.welcome{padding:27px 28px 24px;min-height:290px}.hero{margin-top:34px}.hero h1{font-size:38px}.visual{display:none}.foot{margin-top:28px}.panel{padding:34px 28px 38px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -65,6 +66,10 @@
         <button id="signupTab" type="button" role="tab" aria-selected="false">Create account</button>
       </div>
       <form id="accessForm" novalidate>
+        <div class="field" id="nameField" hidden>
+          <label for="displayName">Your name</label>
+          <input id="displayName" name="displayName" type="text" autocomplete="name" placeholder="Enter your name">
+        </div>
         <div class="field">
           <label for="contact">Email address or phone number</label>
           <input id="contact" name="contact" type="text" autocomplete="username" placeholder="Enter your email or phone number" required>
@@ -81,7 +86,7 @@
           <label class="remember"><input type="checkbox" id="remember"> Keep me signed in</label>
           <span>Secure access</span>
         </div>
-        <button class="primary" id="submitBtn" type="submit">Continue</button>
+        <button class="primary" id="submitBtn" type="submit">Continue to HopeNest</button>
         <a class="preview-link" href="dashboard.html">Preview the HopeNest dashboard →</a>
         <div class="notice" id="notice" role="status" aria-live="polite"></div>
       </form>
@@ -92,27 +97,30 @@
     const loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab');
     const title=document.getElementById('formTitle'), subtitle=document.getElementById('formSubtitle');
     const submit=document.getElementById('submitBtn'), hint=document.getElementById('pinHint'), notice=document.getElementById('notice');
-    const pin=document.getElementById('pin'); let mode='login';
+    const pin=document.getElementById('pin'), nameField=document.getElementById('nameField'), displayName=document.getElementById('displayName');
+    let mode='login';
     function setMode(next){
       mode=next; const signup=mode==='signup';
       loginTab.classList.toggle('active',!signup); signupTab.classList.toggle('active',signup);
       loginTab.setAttribute('aria-selected',String(!signup)); signupTab.setAttribute('aria-selected',String(signup));
       title.textContent=signup?'Create your HopeNest account':'Welcome back';
-      subtitle.textContent=signup?'Set up your account and take your first step.':'Sign in to continue to your HopeNest space.';
-      submit.textContent=signup?'Create account':'Continue';
-      hint.textContent=signup?'Choose a six-digit passcode you can remember.':'Use your six-digit HopeNest passcode.';
+      subtitle.textContent=signup?'Enter your name and details to open a demo workspace.':'Sign in to open your HopeNest demo workspace.';
+      submit.textContent=signup?'Create demo account':'Continue to HopeNest';
+      hint.textContent='Enter any six digits to continue in demo mode. This does not verify or create a secure account.';
+      nameField.hidden=!signup; displayName.required=signup;
       pin.autocomplete=signup?'new-password':'current-password'; notice.classList.remove('show');
     }
     loginTab.addEventListener('click',()=>setMode('login')); signupTab.addEventListener('click',()=>setMode('signup'));
     document.getElementById('togglePin').addEventListener('click',e=>{const show=pin.type==='password';pin.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show';});
-    pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,6);});
+    pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\\D/g,'').slice(0,6);});
     document.getElementById('accessForm').addEventListener('submit',e=>{
       e.preventDefault(); notice.classList.remove('show');
       const contact=document.getElementById('contact').value.trim();
-      if(!contact){notice.textContent='Enter your email address or phone number to continue.';notice.classList.add('show');return;}
-      if(!/^\d{6}$/.test(pin.value)){notice.textContent='Please enter a six-digit numeric passcode.';notice.classList.add('show');pin.focus();return;}
-      notice.textContent='The sign-in screen is ready. Account creation and secure passcode authentication still need to be connected to the HopeNest backend before this form can sign you in.';
-      notice.classList.add('show');
+      if(!contact){notice.textContent='Enter your email address or phone number.';notice.classList.add('show');return;}
+      if(mode==='signup' && !displayName.value.trim()){notice.textContent='Enter your name to continue.';notice.classList.add('show');displayName.focus();return;}
+      if(!/^\\d{6}$/.test(pin.value)){notice.textContent='Please enter six digits.';notice.classList.add('show');pin.focus();return;}
+      const name=mode==='signup'?displayName.value.trim():'';
+      location.href='dashboard.html?demo=1'+(name?'&name='+encodeURIComponent(name):'');
     });
   </script>
 </body>
