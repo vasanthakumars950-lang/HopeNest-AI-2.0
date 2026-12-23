@@ -178,6 +178,10 @@ app.post('/api/ai/chat', requireAuth, async (req, res) => {
   } catch (_err) { res.status(502).json({ error: 'Unable to reach the AI service right now.' }); }
 });
 
+// Never expose server-side source, dependency manifests, or infrastructure files.
+app.use(['/server.js', '/package.json', '/render.yaml', '/database', '/node_modules'], (_req, res) => {
+  res.status(404).json({ error: 'Not found.' });
+});
 app.use(express.static(__dirname, { index: 'index.html' }));
 app.use((err, _req, res, _next) => {
   console.error('Request failed:', err.message);
