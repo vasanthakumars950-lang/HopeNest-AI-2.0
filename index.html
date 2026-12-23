@@ -113,15 +113,29 @@
     loginTab.addEventListener('click',()=>setMode('login')); signupTab.addEventListener('click',()=>setMode('signup'));
     document.getElementById('togglePin').addEventListener('click',e=>{const show=pin.type==='password';pin.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show';});
     pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,6);});
-    document.getElementById('accessForm').addEventListener('submit',e=>{
+    document.getElementById('accessForm').addEventListener('submit',async e=>{
       e.preventDefault(); notice.classList.remove('show');
       const contact=document.getElementById('contact').value.trim();
-      if(!contact){notice.textContent='Enter your email address or phone number.';notice.classList.add('show');return;}
-      if(mode==='signup' && !displayName.value.trim()){notice.textContent='Enter your name to continue.';notice.classList.add('show');displayName.focus();return;}
-      if(!/^\d{6}$/.test(pin.value)){notice.textContent='Please enter six digits.';notice.classList.add('show');pin.focus();return;}
       const name=mode==='signup'?displayName.value.trim():'';
-      location.href='dashboard.html?demo=1'+(name?'&name='+encodeURIComponent(name):'');
-    });
+      if(!contact){notice.textContent='Enter your email address or phone number.';notice.classList.add('show');return;}
+      if(mode==='signup' && !name){notice.textContent='Enter your name to continue.';notice.classList.add('show');displayName.focus();return;}
+      if(!/^\\d{6}$/.test(pin.value)){notice.textContent='Please enter six digits.';notice.classList.add('show');pin.focus();return;}
+      submit.disabled=true; submit.textContent=mode==='signup'?'Creating account…':'Signing in…';
+      try {
+        const response=await fetch(mode==='signup'?'/api/auth/signup':'/api/auth/login',{
+          method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+          body:JSON.stringify({name,contact,pin:pin.value})
+        });
+        const data=await response.json();
+        if(!response.ok) throw new Error(data.error||'Unable to continue.');
+        location.href='dashboard.html';
+      } catch(err) {
+        notice.textContent=err.message==='Failed to fetch'?'The HopeNest server is not reachable yet. Please try again shortly.':err.message;
+        notice.classList.add('show');
+      } finally {
+        submit.disabled=false; submit.textContent=mode==='signup'?'Create account':'Continue to HopeNest';
+      }
+    });;
   </script>
 </body>
 </html>
