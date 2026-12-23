@@ -75,12 +75,20 @@
           <input id="contact" name="contact" type="text" autocomplete="username" placeholder="Enter your email or phone number" required>
         </div>
         <div class="field">
-          <label for="pin">6-digit passcode</label>
+          <label for="pin">6-digit PIN</label>
           <div class="input-wrap">
             <input class="passcode" id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="current-password" placeholder="••••••" required>
             <button class="show" id="togglePin" type="button">Show</button>
           </div>
-          <p class="hint" id="pinHint">Use your six-digit HopeNest passcode.</p>
+          <p class="hint" id="pinHint">Use your six-digit HopeNest PIN.</p>
+        </div>
+        <div class="field" id="confirmPinField" hidden>
+          <label for="confirmPin">Confirm 6-digit PIN</label>
+          <div class="input-wrap">
+            <input class="passcode" id="confirmPin" name="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="new-password" placeholder="••••••">
+            <button class="show" id="toggleConfirmPin" type="button">Show</button>
+          </div>
+          <p class="hint">Enter the same six digits again.</p>
         </div>
         <div class="rowline">
           <label class="remember"><input type="checkbox" id="remember"> Keep me signed in</label>
@@ -98,6 +106,7 @@
     const title=document.getElementById('formTitle'), subtitle=document.getElementById('formSubtitle');
     const submit=document.getElementById('submitBtn'), hint=document.getElementById('pinHint'), notice=document.getElementById('notice');
     const pin=document.getElementById('pin'), nameField=document.getElementById('nameField'), displayName=document.getElementById('displayName');
+    const confirmPin=document.getElementById('confirmPin'), confirmPinField=document.getElementById('confirmPinField');
     let mode='login';
     function setMode(next){
       mode=next; const signup=mode==='signup';
@@ -105,14 +114,17 @@
       loginTab.setAttribute('aria-selected',String(!signup)); signupTab.setAttribute('aria-selected',String(signup));
       title.textContent=signup?'Create your HopeNest account':'Welcome back';
       subtitle.textContent=signup?'Enter your name and details to create your HopeNest account.':'Sign in to continue to your HopeNest space.';
-      submit.textContent=signup?'Create demo account':'Continue to HopeNest';
-      hint.textContent='Use your six-digit passcode to access your secure HopeNest account.';
+      submit.textContent=signup?'Create account':'Continue to HopeNest';
+      hint.textContent=signup?'Create a six-digit PIN for your HopeNest account.':'Enter your six-digit HopeNest PIN.';
       nameField.hidden=!signup; displayName.required=signup;
-      pin.autocomplete=signup?'new-password':'current-password'; notice.classList.remove('show');
+      confirmPinField.hidden=!signup; confirmPin.required=signup;
+      pin.autocomplete=signup?'new-password':'current-password';
+      confirmPin.value=''; notice.classList.remove('show');
     }
     loginTab.addEventListener('click',()=>setMode('login')); signupTab.addEventListener('click',()=>setMode('signup'));
     document.getElementById('togglePin').addEventListener('click',e=>{const show=pin.type==='password';pin.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show';});
-    pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,6);});
+    document.getElementById('toggleConfirmPin').addEventListener('click',e=>{const show=confirmPin.type==='password';confirmPin.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show';});
+    for(const field of [pin,confirmPin]) field.addEventListener('input',()=>{field.value=field.value.replace(/\D/g,'').slice(0,6);});
     document.getElementById('accessForm').addEventListener('submit',async e=>{
       e.preventDefault(); notice.classList.remove('show');
       const contact=document.getElementById('contact').value.trim();
@@ -120,6 +132,7 @@
       if(!contact){notice.textContent='Enter your email address or phone number.';notice.classList.add('show');return;}
       if(mode==='signup' && !name){notice.textContent='Enter your name to continue.';notice.classList.add('show');displayName.focus();return;}
       if(!/^\d{6}$/.test(pin.value)){notice.textContent='Please enter six digits.';notice.classList.add('show');pin.focus();return;}
+      if(mode==='signup' && confirmPin.value!==pin.value){notice.textContent='The PINs do not match. Please enter them again.';notice.classList.add('show');confirmPin.focus();return;}
       submit.disabled=true; submit.textContent=mode==='signup'?'Creating account…':'Signing in…';
       try {
         const response=await fetch(mode==='signup'?'/api/auth/signup':'/api/auth/login',{
