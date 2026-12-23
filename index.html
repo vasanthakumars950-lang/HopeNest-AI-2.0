@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef6ff">
+  <title>HopeNest — Welcome home</title>
+  <style>
+    :root{--ink:#142b49;--muted:#647891;--blue:#2468b5;--blue2:#3d83cf;--line:#dce7f3;--surface:#fff;--bg:#f1f6fc}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(135deg,#f5f9ff 0%,#eaf3fc 52%,#f8fbff 100%);display:grid;place-items:center;padding:28px}
+    .shell{width:min(1040px,100%);min-height:620px;background:rgba(255,255,255,.88);border:1px solid rgba(210,225,241,.9);border-radius:28px;box-shadow:0 24px 70px rgba(35,73,115,.12);overflow:hidden;display:grid;grid-template-columns:1.04fr .96fr}
+    .welcome{position:relative;padding:52px 48px;background:linear-gradient(150deg,#e5f1ff 0%,#d7eaff 55%,#edf6ff 100%);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+    .welcome:before,.welcome:after{content:"";position:absolute;border-radius:50%;pointer-events:none}.welcome:before{width:330px;height:330px;right:-120px;top:110px;background:radial-gradient(circle,rgba(92,155,222,.19),rgba(92,155,222,0) 70%)}.welcome:after{width:250px;height:250px;left:-110px;bottom:-100px;background:rgba(255,255,255,.34)}
+    .brand,.hero,.foot{position:relative;z-index:1}.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.03em;font-size:20px}
+    .mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#397fc4,#245b9a);display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px rgba(38,100,163,.2)}
+    .mark svg{width:24px;height:24px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.16em;font-weight:750;color:#4e78a4;margin:0 0 16px}
+    h1{font-size:clamp(38px,5vw,54px);line-height:1.05;letter-spacing:-.055em;margin:0 0 18px;max-width:430px}
+    .hero p{font-size:16px;line-height:1.75;color:#526e8e;max-width:390px;margin:0}
+    .visual{margin:38px 0 26px;max-width:400px;position:relative}
+    .orbit{height:160px;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,255,255,.35));border:1px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .orbit:before,.orbit:after{content:"";position:absolute;border:1px solid rgba(73,130,188,.18);border-radius:50%;width:220px;height:220px}.orbit:after{width:280px;height:280px}
+    .home-icon{width:76px;height:76px;border-radius:25px;background:linear-gradient(145deg,#fff,#e6f2ff);display:grid;place-items:center;box-shadow:0 12px 30px rgba(44,100,158,.16);z-index:1;color:#3577b9}
+    .home-icon svg{width:40px;height:40px}
+    .foot{font-size:12px;color:#6c84a0}
+    .panel{padding:58px clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:center}
+    .panel h2{font-size:29px;letter-spacing:-.04em;margin:0 0 8px}.sub{margin:0 0 30px;color:var(--muted);font-size:14px;line-height:1.6}
+    .tabs{display:flex;gap:6px;padding:5px;background:#f0f5fb;border-radius:12px;margin-bottom:26px}
+    .tabs button{border:0;background:transparent;border-radius:9px;padding:11px 14px;flex:1;color:#71849b;font-weight:650;cursor:pointer;font-size:13px}
+    .tabs button.active{background:#fff;color:#225f9f;box-shadow:0 2px 8px rgba(29,67,108,.08)}
+    label{display:block;font-size:13px;font-weight:650;color:#314b68;margin:0 0 8px}
+    .field{margin-bottom:19px}.input-wrap{position:relative}
+    input{width:100%;height:50px;border:1px solid var(--line);border-radius:11px;padding:0 14px;background:#fbfdff;color:var(--ink);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+    input:focus{border-color:#76a9dc;box-shadow:0 0 0 3px rgba(69,133,198,.12)}
+    input::placeholder{color:#a0afc0}
+    .hint{font-size:11px;color:#8394a8;margin:7px 0 0}
+    .passcode{letter-spacing:.38em;font-size:18px;padding-right:68px}
+    .show{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#527ba5;font-size:12px;font-weight:650;cursor:pointer;padding:8px}
+    .rowline{display:flex;justify-content:space-between;align-items:center;margin:2px 0 22px;font-size:12px;color:#6c8098}
+    .remember{display:flex;align-items:center;gap:8px}.remember input{width:14px;height:14px;accent-color:#3478bb}
+    .primary{height:51px;width:100%;border:0;border-radius:11px;background:linear-gradient(100deg,#286bb0,#4388ca);color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 9px 18px rgba(43,108,174,.18);transition:transform .18s,box-shadow .18s}
+    .primary:hover{transform:translateY(-1px);box-shadow:0 12px 22px rgba(43,108,174,.23)}
+    .notice{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;background:#f1f7fd;color:#42698f;font-size:12px;line-height:1.55;border:1px solid #dceaf8}
+    .notice.show{display:block}.fine{margin-top:23px;text-align:center;color:#8a9bad;font-size:11px;line-height:1.6}
+    @media(max-width:760px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:auto;border-radius:22px}.welcome{padding:27px 28px 24px;min-height:290px}.hero{margin-top:34px}.hero h1{font-size:38px}.visual{display:none}.foot{margin-top:28px}.panel{padding:34px 28px 38px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="welcome" aria-label="Welcome to HopeNest">
+      <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 11.2 12 4l8 7.2V20h-5.2v-5.3H9.2V20H4v-8.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 9.5c1.1-1.1 2.5-1.1 3.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>HopeNest</div>
+      <div class="hero">
+        <p class="eyebrow">A calmer place to move forward</p>
+        <h1>Your next chapter starts here.</h1>
+        <p>Explore opportunities, plan with confidence, and keep your important steps together in one welcoming space.</p>
+        <div class="visual"><div class="orbit"><div class="home-icon"><svg viewBox="0 0 48 48" fill="none"><path d="m7 22 17-15 17 15v18H29V28H19v12H7V22Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 17h.01M24 17h.01M30 17h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div></div></div>
+      </div>
+      <div class="foot">Thoughtfully designed for your journey.</div>
+    </section>
+    <section class="panel">
+      <h2 id="formTitle">Welcome back</h2>
+      <p class="sub" id="formSubtitle">Sign in to continue to your HopeNest space.</p>
+      <div class="tabs" role="tablist" aria-label="Account access">
+        <button class="active" id="loginTab" type="button" role="tab" aria-selected="true">Sign in</button>
+        <button id="signupTab" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <form id="accessForm" novalidate>
+        <div class="field">
+          <label for="contact">Email address or phone number</label>
+          <input id="contact" name="contact" type="text" autocomplete="username" placeholder="Enter your email or phone number" required>
+        </div>
+        <div class="field">
+          <label for="pin">6-digit passcode</label>
+          <div class="input-wrap">
+            <input class="passcode" id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="current-password" placeholder="••••••" required>
+            <button class="show" id="togglePin" type="button">Show</button>
+          </div>
+          <p class="hint" id="pinHint">Use your six-digit HopeNest passcode.</p>
+        </div>
+        <div class="rowline">
+          <label class="remember"><input type="checkbox" id="remember"> Keep me signed in</label>
+          <span>Secure access</span>
+        </div>
+        <button class="primary" id="submitBtn" type="submit">Continue</button>
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+      </form>
+      <p class="fine">By continuing, you agree to use HopeNest responsibly.<br>Keep your passcode private and never share it.</p>
+    </section>
+  </main>
+  <script>
+    const loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab');
+    const title=document.getElementById('formTitle'), subtitle=document.getElementById('formSubtitle');
+    const submit=document.getElementById('submitBtn'), hint=document.getElementById('pinHint'), notice=document.getElementById('notice');
+    const pin=document.getElementById('pin'); let mode='login';
+    function setMode(next){
+      mode=next; const signup=mode==='signup';
+      loginTab.classList.toggle('active',!signup); signupTab.classList.toggle('active',signup);
+      loginTab.setAttribute('aria-selected',String(!signup)); signupTab.setAttribute('aria-selected',String(signup));
+      title.textContent=signup?'Create your HopeNest account':'Welcome back';
+      subtitle.textContent=signup?'Set up your account and take your first step.':'Sign in to continue to your HopeNest space.';
+      submit.textContent=signup?'Create account':'Continue';
+      hint.textContent=signup?'Choose a six-digit passcode you can remember.':'Use your six-digit HopeNest passcode.';
+      pin.autocomplete=signup?'new-password':'current-password'; notice.classList.remove('show');
+    }
+    loginTab.addEventListener('click',()=>setMode('login')); signupTab.addEventListener('click',()=>setMode('signup'));
+    document.getElementById('togglePin').addEventListener('click',e=>{const show=pin.type==='password';pin.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show';});
+    pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,6);});
+    document.getElementById('accessForm').addEventListener('submit',e=>{
+      e.preventDefault(); notice.classList.remove('show');
+      const contact=document.getElementById('contact').value.trim();
+      if(!contact){notice.textContent='Enter your email address or phone number to continue.';notice.classList.add('show');return;}
+      if(!/^\d{6}$/.test(pin.value)){notice.textContent='Please enter a six-digit numeric passcode.';notice.classList.add('show');pin.focus();return;}
+      notice.textContent='The sign-in screen is ready. Account creation and secure passcode authentication still need to be connected to the HopeNest backend before this form can sign you in.';
+      notice.classList.add('show');
+    });
+  </script>
+</body>
+</html>
