@@ -167,7 +167,7 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
      e.target.reset(); msg.textContent='Application draft saved.'; await loadApplications();
    }catch(err){showError(msg,err);}
  });
- document.querySelector('.send').addEventListener('click',async()=>{
+ document.querySelector('#ai .send').addEventListener('click',async()=>{
    const message=chat.value.trim(); if(!message){chatNotice.textContent='Type a question first.';return;}
    chatNotice.textContent='Thinking…';
    try{const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message})});chatNotice.textContent=data.answer||'No response received.';}
