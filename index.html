@@ -87,7 +87,7 @@
           <span>Secure access</span>
         </div>
         <button class="primary" id="submitBtn" type="submit">Continue to HopeNest</button>
-        <a class="preview-link" href="dashboard.html">Preview the HopeNest dashboard →</a>
+        <a class="preview-link" href="dashboard.html?preview=1">Preview the HopeNest dashboard →</a>
         <div class="notice" id="notice" role="status" aria-live="polite"></div>
       </form>
       <p class="fine">By continuing, you agree to use HopeNest responsibly.<br>Keep your passcode private and never share it.</p>
@@ -104,9 +104,9 @@
       loginTab.classList.toggle('active',!signup); signupTab.classList.toggle('active',signup);
       loginTab.setAttribute('aria-selected',String(!signup)); signupTab.setAttribute('aria-selected',String(signup));
       title.textContent=signup?'Create your HopeNest account':'Welcome back';
-      subtitle.textContent=signup?'Enter your name and details to open a demo workspace.':'Sign in to open your HopeNest demo workspace.';
+      subtitle.textContent=signup?'Enter your name and details to create your HopeNest account.':'Sign in to continue to your HopeNest space.';
       submit.textContent=signup?'Create demo account':'Continue to HopeNest';
-      hint.textContent='Enter any six digits to continue in demo mode. This does not verify or create a secure account.';
+      hint.textContent='Use your six-digit passcode to access your secure HopeNest account.';
       nameField.hidden=!signup; displayName.required=signup;
       pin.autocomplete=signup?'new-password':'current-password'; notice.classList.remove('show');
     }
@@ -119,7 +119,7 @@
       const name=mode==='signup'?displayName.value.trim():'';
       if(!contact){notice.textContent='Enter your email address or phone number.';notice.classList.add('show');return;}
       if(mode==='signup' && !name){notice.textContent='Enter your name to continue.';notice.classList.add('show');displayName.focus();return;}
-      if(!/^\\d{6}$/.test(pin.value)){notice.textContent='Please enter six digits.';notice.classList.add('show');pin.focus();return;}
+      if(!/^\d{6}$/.test(pin.value)){notice.textContent='Please enter six digits.';notice.classList.add('show');pin.focus();return;}
       submit.disabled=true; submit.textContent=mode==='signup'?'Creating account…':'Signing in…';
       try {
         const response=await fetch(mode==='signup'?'/api/auth/signup':'/api/auth/login',{
