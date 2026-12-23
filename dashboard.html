@@ -27,6 +27,11 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
 .mobile-nav{display:none}
 @media(max-width:1050px){.app{grid-template-columns:218px minmax(0,1fr)}.content{padding:28px 24px}.topbar{padding:0 24px}.grid{grid-template-columns:1fr}.side-column{display:grid;grid-template-columns:1fr 1fr;gap:14px}.side-column .section-title{margin-top:18px}}
 @media(max-width:700px){.app{display:block}.sidebar{display:none}.topbar{height:60px;padding:0 17px}.mobile-brand{display:flex;align-items:center;gap:8px;font-weight:750}.mobile-brand .brandmark{width:30px;height:30px}.crumb{display:none}.content{padding:25px 16px 90px}.heading{align-items:flex-start}.heading h1{font-size:23px}.date{display:none}.grid{display:block}.side-column{display:block}.stat-grid{gap:9px}.stat{padding:13px}.ai-card{padding:18px 16px}.ai-card h2{font-size:20px}.section-title{margin-top:21px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);z-index:5;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}.mobile-nav a{display:grid;justify-items:center;gap:3px;color:#8091a3;text-decoration:none;font-size:9px}.mobile-nav a.active{color:var(--blue);font-weight:700}.mobile-nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}}
+
+.section-page{margin-top:22px;padding:22px}.section-page h2{font-size:19px;margin:0 0 6px}.section-page p{color:var(--muted);margin:0 0 14px}.section-page .pill{display:inline-block;padding:6px 10px;background:#edf5fc;border-radius:20px;color:#326b9e;font-size:11px;margin:3px}
+.demo-banner{margin-bottom:18px;padding:11px 14px;border:1px solid #dceaf8;background:#f2f8fe;border-radius:10px;color:#466d91;font-size:12px}
+.notice-live{font-size:12px;color:#4b7194;margin-top:10px;min-height:18px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -52,6 +57,7 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
 <main class="main">
   <header class="topbar"><div class="mobile-brand"><span class="brandmark">⌂</span>HopeNest</div><div class="crumb">Workspace <span style="color:#b4c0cc">/</span> Dashboard</div><div class="top-actions"><button class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><span style="font-size:11px">Vasantha</span><div class="avatar">V</div></div></header>
   <div class="content">
+    <div class="demo-banner" id="demoBanner">Demo workspace: changes are not saved to a secure account. Authentication and AI services are not connected yet.</div>
     <div class="heading"><div><p class="eyebrow">YOUR HOPENEST SPACE</p><h1>Hi, Vasantha</h1><p>Here's what's happening in your workspace.</p></div><div class="date">Dashboard preview · not signed in</div></div>
     <div class="grid">
       <section>
@@ -78,8 +84,39 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
         <h3 class="section-title">Recent activity</h3><div class="card activity"><div class="empty">Your recent activity will appear here once your account data is connected.</div></div>
       </aside>
     </div>
+
+    <section class="card section-page" id="opportunities"><h2>Opportunities</h2><p>Explore support and opportunities. Verified listings will appear when the opportunities data source is connected.</p><span class="pill">Scholarships</span><span class="pill">Education support</span><span class="pill">Government schemes</span></section>
+    <section class="card section-page" id="bank"><h2>Bank &amp; returns</h2><p>Compare savings-account and fixed-deposit returns from major Indian banks. Rates must be checked against each bank's official published information before use.</p><span class="pill">Savings accounts</span><span class="pill">Fixed deposits</span><span class="pill">Return calculator — coming next</span></section>
+    <section class="card section-page" id="help"><h2>Help guide</h2><p>Use the sidebar to move between sections. Demo information is illustrative; do not enter private financial or identity details.</p></section>
+    <section class="card section-page" id="planner"><h2>My planner</h2><p>Your personal tasks and reminders will appear here after secure account storage is connected.</p><label for="taskDemo">Add a temporary demo task</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="taskDemo" placeholder="Write a task" style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><button class="send" id="addTask" type="button" style="width:auto;padding:0 14px">Add</button></div><ul id="taskList"></ul></section>
+    <section class="card section-page" id="apply"><h2>Apply for help</h2><p>Application submission will be enabled after eligibility rules, verified scheme information and secure storage are configured.</p></section>
+    <section class="card section-page" id="applications"><h2>Applications</h2><p>No application records are connected in this demo workspace.</p></section>
   </div>
 </main>
 </div>
 <nav class="mobile-nav" aria-label="Mobile navigation"><a href="#dashboard" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>Home</a><a href="#opportunities"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>Explore</a><a href="#ai"><svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="4"/></svg>AI chat</a><a href="#applications"><svg viewBox="0 0 24 24"><path d="M7 3h8l5 5v13H7z"/></svg>Files</a><a href="#profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a></nav>
-</body></html>
+<script>
+(function(){
+ const params=new URLSearchParams(location.search);
+ const name=params.get('name');
+ if(name){
+   document.querySelectorAll('.profile-info strong,.top-actions span').forEach(el=>el.textContent=name);
+   const avatar=(name.trim()[0]||'H').toUpperCase();
+   document.querySelectorAll('.avatar').forEach(el=>el.textContent=avatar);
+   const h=document.querySelector('.heading h1'); if(h) h.textContent='Hi, '+name;
+ }
+ const banner=document.getElementById('demoBanner');
+ if(banner && params.get('demo')!=='1') banner.textContent='Preview workspace: this is sample content, not a signed-in account.';
+ document.querySelectorAll('.logout').forEach(btn=>btn.addEventListener('click',()=>location.href='index.html'));
+ const chat=document.querySelector('.chat-box textarea');
+ const chatNotice=document.createElement('div'); chatNotice.className='notice-live'; chatNotice.setAttribute('role','status');
+ document.querySelector('.chat-box').appendChild(chatNotice);
+ document.querySelector('.send').addEventListener('click',()=>{chatNotice.textContent=chat.value.trim()?'AI is not connected yet. Your message has not been sent or stored.':'Type a question first.';});
+ document.querySelectorAll('.suggestion').forEach(btn=>btn.addEventListener('click',()=>{chat.value=btn.textContent;chat.focus();}));
+ document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
+   document.querySelectorAll('.nav-item,.mobile-nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===link.getAttribute('href')));
+ }));
+ const task=document.getElementById('taskDemo'), list=document.getElementById('taskList');
+ document.getElementById('addTask')?.addEventListener('click',()=>{if(!task.value.trim())return;const li=document.createElement('li');li.textContent=task.value.trim();list.appendChild(li);task.value='';});
+})();
+</script></body></html>
