@@ -39,7 +39,7 @@
     .remember{display:flex;align-items:center;gap:8px}.remember input{width:14px;height:14px;accent-color:#3478bb}
     .primary{height:51px;width:100%;border:0;border-radius:11px;background:linear-gradient(100deg,#286bb0,#4388ca);color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 9px 18px rgba(43,108,174,.18);transition:transform .18s,box-shadow .18s}
     .primary:hover{transform:translateY(-1px);box-shadow:0 12px 22px rgba(43,108,174,.23)}
-    .notice{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;background:#f1f7fd;color:#42698f;font-size:12px;line-height:1.55;border:1px solid #dceaf8}
+    .preview-link{display:block;text-align:center;margin-top:15px;color:#4779a7;text-decoration:none;font-size:12px;font-weight:650}.preview-link:hover{text-decoration:underline}\n    .notice{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;background:#f1f7fd;color:#42698f;font-size:12px;line-height:1.55;border:1px solid #dceaf8}
     .notice.show{display:block}.fine{margin-top:23px;text-align:center;color:#8a9bad;font-size:11px;line-height:1.6}
     @media(max-width:760px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:auto;border-radius:22px}.welcome{padding:27px 28px 24px;min-height:290px}.hero{margin-top:34px}.hero h1{font-size:38px}.visual{display:none}.foot{margin-top:28px}.panel{padding:34px 28px 38px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -82,6 +82,7 @@
           <span>Secure access</span>
         </div>
         <button class="primary" id="submitBtn" type="submit">Continue</button>
+        <a class="preview-link" href="dashboard.html">Preview the HopeNest dashboard →</a>
         <div class="notice" id="notice" role="status" aria-live="polite"></div>
       </form>
       <p class="fine">By continuing, you agree to use HopeNest responsibly.<br>Keep your passcode private and never share it.</p>
