@@ -1,0 +1,33 @@
+name: Weekly HopeNest job review queue
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+jobs:
+  review-queue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check jobs due for official-source review
+        env:
+          API_URL: https://hopenest-ai-api.onrender.com
+          ADMIN_TOKEN: ${{ secrets.HOPENEST_ADMIN_REVIEW_TOKEN }}
+        run: |
+          if [ -z "$ADMIN_TOKEN" ]; then
+            echo "Missing HOPENEST_ADMIN_REVIEW_TOKEN repository secret." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          response=$(curl --fail --silent --show-error \
+            -H "X-HopeNest-Admin-Token: $ADMIN_TOKEN" \
+            "$API_URL/api/admin/jobs/review-due")
+          count=$(echo "$response" | jq '.jobs | length')
+          {
+            echo "## HopeNest weekly job review"
+            echo ""
+            echo "Jobs requiring review: **$count**"
+            echo ""
+            echo "$response" | jq -r '.jobs[]? | "- " + .slug + " — " + .title + " (" + (.verificationStatus // "pending") + ")"'
+            echo ""
+            echo "This report flags review work. It does not automatically verify or edit job details."
+          } >> "$GITHUB_STEP_SUMMARY"
