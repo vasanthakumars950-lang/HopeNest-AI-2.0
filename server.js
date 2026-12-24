@@ -23,6 +23,22 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '32kb' }));
 app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 
+// The dashboard is hosted as a separate Render static site. Allow only that
+// known origin and credentialed requests; do not use a wildcard with cookies.
+const DASHBOARD_ORIGIN = process.env.DASHBOARD_ORIGIN || 'https://hopenest-ai-2-preview.onrender.com';
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin === DASHBOARD_ORIGIN) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-HopeNest-Admin-Token');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(origin === DASHBOARD_ORIGIN ? 204 : 403);
+  next();
+});
+
 if (pool) {
   app.use(session({
     store: new PgSession({ pool, tableName: 'user_sessions', createTableIfMissing: true }),
@@ -50,6 +66,49 @@ function requireAuth(req, res, next) {
   next();
 }
 function cleanContact(value) { return String(value || '').trim().toLowerCase(); }
+const crypto = require('crypto');
+const OFFICIAL_JOB_HOSTS = [
+  'ncs.gov.in','tnpscexams.in','nlcindia.in','employmentexchange.tn.gov.in',
+  'apprenticeshipindia.gov.in','upsc.gov.in','ssc.gov.in','ibps.in',
+  'indianrailways.gov.in','rrbcdg.gov.in','indianpost.gov.in','joinindianarmy.nic.in',
+  'joinindiannavy.gov.in','afcat.cdac.in','tn.gov.in','gov.in','nic.in'
+];
+function isOfficialUrl(value) {
+  try {
+    const u = new URL(String(value || ''));
+    if (u.protocol !== 'https:' || u.username || u.password) return false;
+    const host = u.hostname.toLowerCase();
+    return OFFICIAL_JOB_HOSTS.some(domain => host === domain || host.endsWith('.' + domain));
+  } catch (_) { return false; }
+}
+function requireAdminReview(req, res, next) {
+  const expected = process.env.ADMIN_REVIEW_TOKEN || '';
+  const supplied = String(req.get('X-HopeNest-Admin-Token') || '');
+  if (!expected) return res.status(503).json({ error: 'Job review administration is not configured. Set ADMIN_REVIEW_TOKEN on the API service.' });
+  const a = Buffer.from(expected), b = Buffer.from(supplied);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(403).json({ error: 'Admin review access denied.' });
+  next();
+}
+function jobPayload(body) {
+  const text = key => String(body[key] || '').trim();
+  const job = {
+    slug: text('slug').toLowerCase(), title: text('title'), provider: text('provider'),
+    region: text('region'), category: text('category'), vacancies: text('vacancies'),
+    who_can_apply: text('whoCanApply'), eligibility: text('eligibility'), age_requirements: text('ageRequirements'),
+    salary_benefits: text('salaryBenefits'), opening_date: text('openingDate') || null,
+    closing_date: text('closingDate') || null, documents: text('documents'),
+    official_source_url: text('officialSourceUrl'), application_url: text('applicationUrl'),
+    source_evidence: text('sourceEvidence')
+  };
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(job.slug) || job.slug.length > 100) throw new Error('Use a lowercase job ID with letters, numbers and hyphens.');
+  if (!job.title || job.title.length > 180 || !job.provider || job.provider.length > 180) throw new Error('Job title and provider are required.');
+  if (!['tn','india'].includes(job.region) || !['government','public','private','internship'].includes(job.category)) throw new Error('Choose a valid region and category.');
+  if (!isOfficialUrl(job.official_source_url) || !isOfficialUrl(job.application_url)) throw new Error('Both source and application links must use an allowlisted official HTTPS domain.');
+  for (const key of ['opening_date','closing_date']) if (job[key] && !/^\\d{4}-\\d{2}-\\d{2}$/.test(job[key])) throw new Error('Dates must use YYYY-MM-DD.');
+  if (job.opening_date && job.closing_date && job.closing_date < job.opening_date) throw new Error('Closing date cannot be before opening date.');
+  if (job.source_evidence.length > 2000) throw new Error('Source evidence is too long.');
+  return job;
+}
 function validContact(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || /^\+?[0-9]{8,15}$/.test(value);
 }
@@ -161,6 +220,88 @@ app.post('/api/applications', requireDb, requireAuth, async (req, res, next) => 
   } catch (err) { next(err); }
 });
 
+// Public opportunity feed: only manually verified and still-open notices are returned.
+app.get('/api/jobs', async (_req, res, next) => {
+  if (!pool) return res.status(503).json({ error: 'Job listings are temporarily unavailable.' });
+  try {
+    const r = await pool.query(`
+      SELECT id,slug,title,provider,region,category,vacancies,who_can_apply AS "whoCanApply",
+        eligibility,age_requirements AS "ageRequirements",salary_benefits AS "salaryBenefits",
+        opening_date AS "openingDate",closing_date AS "closingDate",documents,
+        official_source_url AS "officialSourceUrl",application_url AS "applicationUrl",
+        last_verified_at AS "lastVerifiedAt", verification_status AS "verificationStatus"
+      FROM job_opportunities
+      WHERE verification_status='verified'
+        AND (closing_date IS NULL OR closing_date >= CURRENT_DATE)
+      ORDER BY closing_date NULLS LAST, last_verified_at DESC
+    `);
+    res.json({ jobs: r.rows });
+  } catch (err) { next(err); }
+});
+app.get('/api/job-sources', (_req, res) => res.json({ sources: [
+  { name:'National Career Service', region:'India', url:'https://www.ncs.gov.in/', note:'Government of India job and career portal' },
+  { name:'Tamil Nadu Public Service Commission', region:'Tamil Nadu', url:'https://tnpscexams.in/', note:'TNPSC recruitment and examination portal' },
+  { name:'Tamil Nadu Employment and Training', region:'Tamil Nadu', url:'https://employmentexchange.tn.gov.in/', note:'State employment services' },
+  { name:'NLC India', region:'Tamil Nadu / India', url:'https://www.nlcindia.in/', note:'Public-sector recruitment notices' },
+  { name:'Apprenticeship India', region:'India', url:'https://www.apprenticeshipindia.gov.in/', note:'Apprenticeship opportunities' },
+  { name:'UPSC', region:'India', url:'https://upsc.gov.in/', note:'Union Public Service Commission notices' },
+  { name:'Staff Selection Commission', region:'India', url:'https://ssc.gov.in/', note:'Central recruitment notices' }
+] }));
+// Admin-only review queue. The token is stored only as an API environment secret.
+app.get('/api/admin/jobs/review-due', requireAdminReview, requireDb, async (_req, res, next) => {
+  try {
+    const r = await pool.query(`SELECT id,slug,title,provider,verification_status AS "verificationStatus",
+      last_verified_at AS "lastVerifiedAt",official_source_url AS "officialSourceUrl"
+      FROM job_opportunities
+      WHERE verification_status <> 'verified' OR last_verified_at IS NULL OR last_verified_at < NOW() - INTERVAL '7 days'
+      ORDER BY last_verified_at NULLS FIRST, title`);
+    res.json({ jobs: r.rows, reviewIntervalDays: 7 });
+  } catch (err) { next(err); }
+});
+app.get('/api/admin/jobs', requireAdminReview, requireDb, async (_req, res, next) => {
+  try { const r = await pool.query('SELECT * FROM job_opportunities ORDER BY updated_at DESC'); res.json({ jobs: r.rows }); }
+  catch (err) { next(err); }
+});
+app.post('/api/admin/jobs', requireAdminReview, requireDb, async (req, res, next) => {
+  try {
+    const j = jobPayload(req.body);
+    const verifyNow = req.body.verifyNow === true;
+    if (verifyNow && j.source_evidence.length < 10) return res.status(400).json({ error: 'Add a short note identifying the official notification or page checked before verifying.' });
+    const status = verifyNow ? 'verified' : 'pending';
+    const verifiedAt = verifyNow ? new Date() : null;
+    const r = await pool.query(`
+      INSERT INTO job_opportunities (slug,title,provider,region,category,vacancies,who_can_apply,eligibility,age_requirements,salary_benefits,opening_date,closing_date,documents,official_source_url,application_url,source_evidence,verification_status,last_verified_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+      ON CONFLICT (slug) DO UPDATE SET title=EXCLUDED.title,provider=EXCLUDED.provider,region=EXCLUDED.region,category=EXCLUDED.category,
+      vacancies=EXCLUDED.vacancies,who_can_apply=EXCLUDED.who_can_apply,eligibility=EXCLUDED.eligibility,age_requirements=EXCLUDED.age_requirements,
+      salary_benefits=EXCLUDED.salary_benefits,opening_date=EXCLUDED.opening_date,closing_date=EXCLUDED.closing_date,documents=EXCLUDED.documents,
+      official_source_url=EXCLUDED.official_source_url,application_url=EXCLUDED.application_url,source_evidence=EXCLUDED.source_evidence,
+      verification_status=EXCLUDED.verification_status,last_verified_at=EXCLUDED.last_verified_at,updated_at=NOW()
+      RETURNING id,slug,verification_status,last_verified_at
+    `,[j.slug,j.title,j.provider,j.region,j.category,j.vacancies,j.who_can_apply,j.eligibility,j.age_requirements,j.salary_benefits,j.opening_date,j.closing_date,j.documents,j.official_source_url,j.application_url,j.source_evidence,status,verifiedAt]);
+    await pool.query('INSERT INTO job_verification_events(job_id,event_type,evidence,actor) VALUES($1,$2,$3,$4)',[r.rows[0].id,verifyNow?'verified':'saved_pending',j.source_evidence,'admin-token']);
+    res.status(201).json({ job:r.rows[0] });
+  } catch (err) { if (err.message && !err.code) return res.status(400).json({ error:err.message }); next(err); }
+});
+app.post('/api/admin/jobs/:id/verify', requireAdminReview, requireDb, async (req, res, next) => {
+  try {
+    const evidence = String(req.body.sourceEvidence || '').trim();
+    if (evidence.length < 10 || evidence.length > 2000) return res.status(400).json({ error:'Provide a concise note describing the official source checked.' });
+    const r = await pool.query(`UPDATE job_opportunities SET verification_status='verified',last_verified_at=NOW(),source_evidence=$1,updated_at=NOW() WHERE id=$2 RETURNING id,slug,verification_status,last_verified_at`,[evidence,req.params.id]);
+    if (!r.rowCount) return res.status(404).json({ error:'Job not found.' });
+    await pool.query('INSERT INTO job_verification_events(job_id,event_type,evidence,actor) VALUES($1,$2,$3,$4)',[req.params.id,'verified',evidence,'admin-token']);
+    res.json({ job:r.rows[0] });
+  } catch (err) { next(err); }
+});
+app.post('/api/admin/jobs/:id/expire', requireAdminReview, requireDb, async (req, res, next) => {
+  try {
+    const r=await pool.query(`UPDATE job_opportunities SET verification_status='expired',updated_at=NOW() WHERE id=$1 RETURNING id,slug,verification_status`,[req.params.id]);
+    if(!r.rowCount)return res.status(404).json({error:'Job not found.'});
+    await pool.query('INSERT INTO job_verification_events(job_id,event_type,evidence,actor) VALUES($1,$2,$3,$4)',[req.params.id,'expired',String(req.body.reason||'Marked expired during review'),'admin-token']);
+    res.json({job:r.rows[0]});
+  } catch(err){next(err);}
+});
+
 app.post('/api/ai/chat', requireAuth, async (req, res) => {
   if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'HopeNest AI is not configured yet. The server-side AI key is missing.' });
   const message = String(req.body.message || '').trim();
@@ -217,6 +358,39 @@ async function initializeDatabase() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS applications_user_created_idx ON applications(user_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS job_opportunities (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      slug VARCHAR(100) NOT NULL UNIQUE,
+      title VARCHAR(180) NOT NULL,
+      provider VARCHAR(180) NOT NULL,
+      region VARCHAR(12) NOT NULL CHECK (region IN ('tn','india')),
+      category VARCHAR(20) NOT NULL CHECK (category IN ('government','public','private','internship')),
+      vacancies VARCHAR(100) NOT NULL DEFAULT '',
+      who_can_apply TEXT NOT NULL DEFAULT '',
+      eligibility TEXT NOT NULL DEFAULT '',
+      age_requirements TEXT NOT NULL DEFAULT '',
+      salary_benefits TEXT NOT NULL DEFAULT '',
+      opening_date DATE,
+      closing_date DATE,
+      documents TEXT NOT NULL DEFAULT '',
+      official_source_url TEXT NOT NULL,
+      application_url TEXT NOT NULL,
+      source_evidence TEXT NOT NULL DEFAULT '',
+      verification_status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (verification_status IN ('pending','verified','expired','rejected')),
+      last_verified_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS job_opportunities_public_idx ON job_opportunities(verification_status, closing_date);
+    CREATE TABLE IF NOT EXISTS job_verification_events (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      job_id UUID NOT NULL REFERENCES job_opportunities(id) ON DELETE CASCADE,
+      event_type VARCHAR(30) NOT NULL,
+      evidence TEXT NOT NULL DEFAULT '',
+      actor VARCHAR(80) NOT NULL DEFAULT 'admin',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS job_verification_events_job_idx ON job_verification_events(job_id, created_at DESC);
   `);
 }
 app.listen(PORT, '0.0.0.0', async () => {
