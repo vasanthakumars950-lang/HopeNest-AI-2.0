@@ -37,7 +37,7 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
 
 .opportunities-page{margin-top:22px}.op-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:27px 30px;border-radius:17px;background:linear-gradient(120deg,#142541,#203d5c);color:#fff}.op-kicker{font-size:9px;letter-spacing:.17em;font-weight:800;color:#dfc18b}.op-hero h2{font-size:26px;letter-spacing:-.04em;margin:8px 0 5px}.op-hero p{margin:0;color:#d0dbe7;font-size:12px;max-width:600px}.op-hero-mark{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:#ffffff12;color:#e6c88f;font-size:30px}.op-search-row{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:16px 0}.op-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:0 14px;color:#8293a5}.op-search input{width:100%;border:0;outline:0;padding:13px 0;color:var(--ink);background:transparent}.op-search-row select,.op-list-head select{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink)}.op-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.op-stats article{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.op-stats strong{display:block;font-size:19px;letter-spacing:-.03em}.op-stats span{font-size:10px;color:var(--muted)}.op-category-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:17px 0 23px}.op-category{display:grid;gap:5px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--ink);cursor:pointer}.op-category>span{font-size:19px;color:#b18b4f}.op-category b{font-size:11px}.op-category small{font-size:9px;color:var(--muted)}.op-category.active{border-color:#9ebbd5;background:#f1f7fc;box-shadow:inset 0 0 0 1px #d6e5f2}.op-list-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:4px 0 11px}.op-list-head h3{font-size:15px;margin:0}.op-list-head p{font-size:10px;color:var(--muted);margin:3px 0 0}.op-job-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.op-job{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}.op-job-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.op-job h4{font-size:14px;margin:0 0 4px}.op-provider{font-size:10px;color:var(--muted)}.op-status{white-space:nowrap;font-size:9px;border-radius:20px;padding:5px 8px;background:#fff6e8;color:#8b672b;border:1px solid #f0dfbf}.op-tags{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0}.op-tags span{font-size:9px;color:#526b82;background:#f1f5f8;padding:5px 8px;border-radius:20px}.op-job-meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;border-top:1px solid #edf1f5;padding-top:12px}.op-job-meta span{font-size:9px;color:var(--muted)}.op-job-meta b{display:block;font-size:11px;color:var(--ink);margin-top:2px}.op-details{margin-top:12px;border-top:1px solid #edf1f5;padding-top:10px}.op-details summary{cursor:pointer;color:#356d9b;font-size:10px;font-weight:700}.op-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.op-detail-grid h5{font-size:10px;margin:0 0 5px}.op-detail-grid p{font-size:10px;color:var(--muted);margin:0;line-height:1.6}.op-source-link{display:inline-block;margin-top:12px;color:#276da9;font-size:10px;font-weight:700;text-decoration:none}.op-verification-note{margin-top:15px;border:1px solid #e8dfce;background:#fffaf1;border-radius:12px;padding:15px}.op-verification-note strong{font-size:11px}.op-verification-note p{font-size:10px;color:#796c57;margin:5px 0 0;line-height:1.6}.op-empty{grid-column:1/-1;padding:25px;text-align:center;border:1px dashed #cbd6e0;border-radius:12px;color:var(--muted);font-size:12px}
 @media(max-width:900px){.op-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.op-hero{padding:20px}.op-hero h2{font-size:22px}.op-hero-mark{width:43px;height:43px}.op-search-row{grid-template-columns:1fr}.op-stats{gap:7px}.op-stats article{padding:11px}.op-stats strong{font-size:16px}.op-stats span{font-size:9px}.op-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.op-job-list{grid-template-columns:1fr}.op-list-head{align-items:flex-start}.op-detail-grid{grid-template-columns:1fr}}
-</style>
+.op-source-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:11px}.op-source-links a{font-size:10px;font-weight:700;color:#276da9;text-decoration:none}.op-source-links a:hover{text-decoration:underline}</style>
 </head>
 <body>
 <div class="app">
@@ -101,9 +101,9 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
     <button class="op-category" data-category="private"><span>▣</span><b>Private jobs</b><small>Freshers · Experienced</small></button>
     <button class="op-category" data-category="internship"><span>⌑</span><b>Internships</b><small>Training · Apprenticeships</small></button>
   </div>
-  <div class="op-list-head"><div><h3>Latest opportunities</h3><p>Preview listings require a final official-notice check before publication.</p></div><select id="jobSort" aria-label="Sort jobs"><option value="closing">Closing date</option><option value="name">Job name</option></select></div>
+  <div class="op-list-head"><div><h3>Latest opportunities</h3><p>Only currently open listings with a recorded official-source review appear here.</p></div><select id="jobSort" aria-label="Sort jobs"><option value="closing">Closing date</option><option value="name">Job name</option></select></div>
   <div id="jobCards" class="op-job-list" aria-live="polite"></div>
-  <div class="op-verification-note"><strong>How HopeNest verifies jobs</strong><p>We check the recruiting organisation's official notification, eligibility, age limits, salary, dates and documents. A listing is labelled Verified only after that check. Unconfirmed information stays marked as pending review.</p></div>
+  <div class="op-verification-note"><strong>How HopeNest verifies jobs</strong><p>HopeNest checks the recruiting organisation's own notification. Only listings with a recorded human review are published as verified. A weekly review queue flags listings older than seven days; an automated link check alone never counts as verification.</p></div>
 </section>
     <section class="bank-premium section-page" id="bank">
 <div class="bank-hero"><div><div class="bank-kicker">HOPENEST FINANCIAL INTELLIGENCE</div><h2>Bank &amp; Returns</h2><p>Compare deposits, understand returns and plan with clarity.</p></div><div class="bank-update"><span>WEEKLY REVIEW</span><strong>24 Dec 2026</strong><small>Supplied reference figures · verify with bank</small></div></div>
@@ -129,48 +129,54 @@ nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;text
  document.getElementById('calculateFd')?.addEventListener('click',calculateFd);calculateFd();
 
 
- const jobListings=[
- {id:'tnpsc-cts2',title:'Combined Technical Services Examination – II',provider:'Tamil Nadu Public Service Commission',region:'tn',category:'government',vacancies:'1,166 announced*',age:'Post-specific; check notification',qualification:'Post-specific technical / professional qualifications',salary:'Varies by post and pay level',opening:'08 Dec 2026*',closing:'06 Jan 2027*',documents:'Photo, signature, SSLC/DOB proof, qualification certificates and applicable community/PSTM certificates',source:'https://tnpscexams.in/',status:'Pending final verification',date:'Not yet verified in HopeNest'},
- {id:'nlc-paramedical',title:'Nurses & Paramedical Staff',provider:'NLC India Limited · Neyveli',region:'tn',category:'public',vacancies:'56 announced*',age:'Post-specific upper-age limits; check notification',qualification:'Relevant nursing / paramedical qualification and registration where required',salary:'₹25,000–₹36,000 per month*',opening:'05 Dec 2026*',closing:'04 Jan 2027*',documents:'Identity and DOB proof, SSLC/HSC, qualification and registration certificates, community certificate if applicable',source:'https://www.nlcindia.in/',status:'Pending final verification',date:'Not yet verified in HopeNest'}
- ];
+ let jobListings=[];
  let activeJobCategory='all';
+ function formatJobDate(value){if(!value)return 'Not specified';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
  function renderJobs(){
   const target=document.getElementById('jobCards');if(!target)return;
   const q=(document.getElementById('jobSearch')?.value||'').trim().toLowerCase();
   const region=document.getElementById('jobRegion')?.value||'all';
   const sort=document.getElementById('jobSort')?.value||'closing';
-  let rows=jobListings.filter(j=>(activeJobCategory==='all'||j.category===activeJobCategory)&&(region==='all'||j.region===region)&&(!q||[j.title,j.provider,j.qualification,j.category].join(' ').toLowerCase().includes(q)));
+  let rows=jobListings.filter(j=>(activeJobCategory==='all'||j.category===activeJobCategory)&&(region==='all'||j.region===region)&&(!q||[j.title,j.provider,j.whoCanApply,j.eligibility,j.category].join(' ').toLowerCase().includes(q)));
   if(sort==='name')rows.sort((a,b)=>a.title.localeCompare(b.title));
-  else rows.sort((a,b)=>a.closing.localeCompare(b.closing));
+  else rows.sort((a,b)=>(a.closingDate||'9999').localeCompare(b.closingDate||'9999'));
   target.replaceChildren();
   const count=document.getElementById('jobCount');if(count)count.textContent=rows.length;
-  if(!rows.length){const empty=document.createElement('div');empty.className='op-empty';empty.textContent='No matching listings in this preview. Try another search or filter.';target.append(empty);return;}
+  if(!rows.length){const empty=document.createElement('div');empty.className='op-empty';empty.textContent='No verified, currently open jobs match these filters. Check the official recruitment sources below; new listings appear after HopeNest completes its review.';target.append(empty);return;}
   rows.forEach(j=>{
    const card=document.createElement('article');card.className='op-job';
    const top=document.createElement('div');top.className='op-job-top';
-   const heading=document.createElement('div');const h=document.createElement('h4');h.textContent=j.title;const provider=document.createElement('div');provider.className='op-provider';provider.textContent=j.provider;heading.append(h,provider);
-   const status=document.createElement('span');status.className='op-status';status.textContent='Needs verification';top.append(heading,status);card.append(top);
-   const tags=document.createElement('div');tags.className='op-tags';[j.vacancies,j.age,j.region==='tn'?'Tamil Nadu':'All India'].forEach(t=>{const x=document.createElement('span');x.textContent=t;tags.append(x)});card.append(tags);
+   const heading=document.createElement('div');const title=document.createElement('h4');title.textContent=j.title;const provider=document.createElement('div');provider.className='op-provider';provider.textContent=j.provider;heading.append(title,provider);
+   const status=document.createElement('span');status.className='op-status';status.style.background='#eaf7ef';status.style.color='#237044';status.style.borderColor='#cce9d6';status.textContent='Verified';top.append(heading,status);card.append(top);
+   const tags=document.createElement('div');tags.className='op-tags';[j.vacancies||'Vacancies not stated',j.ageRequirements||'Age: see eligibility',j.region==='tn'?'Tamil Nadu':'All India'].forEach(t=>{const x=document.createElement('span');x.textContent=t;tags.append(x)});card.append(tags);
    const meta=document.createElement('div');meta.className='op-job-meta';
-   [['Salary / stipend',j.salary],['Application closes',j.closing]].forEach(([k,v])=>{const box=document.createElement('div');const label=document.createElement('span');label.textContent=k;const val=document.createElement('b');val.textContent=v;box.append(label,val);meta.append(box)});card.append(meta);
-   const details=document.createElement('details');details.className='op-details';const summary=document.createElement('summary');summary.textContent='View eligibility, documents & dates';details.append(summary);
+   [['Salary / benefits',j.salaryBenefits||'As per notification'],['Application closes',formatJobDate(j.closingDate)]].forEach(([k,v])=>{const box=document.createElement('div');const label=document.createElement('span');label.textContent=k;const val=document.createElement('b');val.textContent=v;box.append(label,val);meta.append(box)});card.append(meta);
+   const details=document.createElement('details');details.className='op-details';const summary=document.createElement('summary');summary.textContent='View full eligibility, documents & application details';details.append(summary);
    const grid=document.createElement('div');grid.className='op-detail-grid';
-   [['Who can apply',j.qualification],['Age requirements',j.age],['Opening date',j.opening],['Closing date',j.closing],['Required documents',j.documents],['Verification',j.status+' · '+j.date]].forEach(([k,v])=>{const box=document.createElement('div');const label=document.createElement('h5');label.textContent=k;const val=document.createElement('p');val.textContent=v;box.append(label,val);grid.append(box)});
-   details.append(grid);const link=document.createElement('a');link.className='op-source-link';link.href=j.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Visit recruiting organisation website ↗';details.append(link);card.append(details);target.append(card);
+   [['Who can apply',j.whoCanApply],['Eligibility',j.eligibility],['Age requirements',j.ageRequirements],['Opening date',formatJobDate(j.openingDate)],['Closing date',formatJobDate(j.closingDate)],['Required documents',j.documents],['Last verified',j.lastVerifiedAt?new Date(j.lastVerifiedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'Not available']].forEach(([k,v])=>{const box=document.createElement('div');const label=document.createElement('h5');label.textContent=k;const val=document.createElement('p');val.textContent=v||'See official notification';box.append(label,val);grid.append(box)});
+   details.append(grid);
+   const source=document.createElement('a');source.className='op-source-link';source.href=j.officialSourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Read official notification ↗';details.append(source);
+   const apply=document.createElement('a');apply.className='op-source-link';apply.style.marginLeft='14px';apply.href=j.applicationUrl;apply.target='_blank';apply.rel='noopener noreferrer';apply.textContent='Apply on official website ↗';details.append(apply);
+   card.append(details);target.append(card);
   });
+ }
+ async function loadJobs(){
+  const target=document.getElementById('jobCards');if(target){target.replaceChildren();const loading=document.createElement('div');loading.className='op-empty';loading.textContent='Loading verified opportunities…';target.append(loading);}
+  try{const response=await fetch('https://hopenest-ai-api.onrender.com/api/jobs',{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Job feed unavailable');const data=await response.json();jobListings=Array.isArray(data.jobs)?data.jobs:[];renderJobs();}
+  catch(err){jobListings=[];if(target){target.replaceChildren();const empty=document.createElement('div');empty.className='op-empty';empty.textContent='Unable to load verified jobs right now. Please use the official recruitment sources below.';target.append(empty);}const count=document.getElementById('jobCount');if(count)count.textContent='—';}
  }
  document.getElementById('jobSearch')?.addEventListener('input',renderJobs);
  document.getElementById('jobRegion')?.addEventListener('change',renderJobs);
  document.getElementById('jobSort')?.addEventListener('change',renderJobs);
  document.querySelectorAll('.op-category').forEach(btn=>btn.addEventListener('click',()=>{activeJobCategory=btn.dataset.category;document.querySelectorAll('.op-category').forEach(b=>b.classList.toggle('active',b===btn));renderJobs()}));
- renderJobs();
+ loadJobs();
 
  const banner=document.getElementById('demoBanner');
  const chat=document.querySelector('.chat-box textarea');
  const chatNotice=document.createElement('div'); chatNotice.className='notice-live'; chatNotice.setAttribute('role','status');
  document.querySelector('.chat-box').appendChild(chatNotice);
  async function api(path,options={}) {
-   const response=await fetch(path,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+   const response=await fetch('https://hopenest-ai-api.onrender.com'+path,{credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
    const data=response.status===204?{}:await response.json().catch(()=>({}));
    if(!response.ok) throw new Error(data.error||'Request failed.');
    return data;
